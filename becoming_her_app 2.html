@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Becoming Her</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF7F2; --warm: #FFFDF9; --ink: #1C1917; --ink-soft: #44403C;
+  --ink-muted: #78716C; --ink-faint: #A8A29E;
+  --gold: #B8975A; --gold-light: #E8D5A8; --gold-faint: #F5EDD8;
+  --sage: #7A9E7E; --sage-faint: #EEF7EF; --sage-light: #D4E8D6;
+  --rose: #C4788A; --rose-faint: #FDF0F3; --rose-light: #F0D4DB;
+  --sky: #7AA3C4; --sky-faint: #EFF6FB; --sky-light: #D4E5F0;
+  --purple: #9B7EC8; --purple-faint: #F5F0FD; --purple-light: #E4D8F5;
+  --amber: #D4924A; --amber-faint: #FDF3E7;
+  --red: #C0544A; --red-faint: #FCEEED;
+  --b: rgba(28,25,23,0.1); --bs: rgba(28,25,23,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);}
+
+/* APP SHELL */
+.app{display:flex;flex-direction:column;height:100vh;max-width:100vw;}
+
+/* TOP BAR */
+.topbar{background:var(--ink);padding:0.75rem 1.25rem;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold-light);}
+.topbar-date{font-size:11px;color:rgba(250,247,242,0.5);letter-spacing:0.08em;text-align:right;}
+.topbar-day{font-size:13px;color:rgba(250,247,242,0.7);}
+.topbar-settings{background:none;border:0.5px solid rgba(184,151,90,0.3);border-radius:7px;color:rgba(232,213,168,0.6);font-size:12px;padding:5px 10px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.topbar-settings:active{border-color:var(--gold);color:var(--gold-light);}
+
+/* SETTINGS PANEL */
+.settings-panel{display:none;position:fixed;inset:0;background:rgba(28,25,23,0.85);z-index:200;align-items:flex-end;justify-content:center;}
+.settings-panel.open{display:flex;}
+.settings-sheet{background:var(--warm);border-radius:20px 20px 0 0;padding:1.5rem 1.25rem;width:100%;max-width:500px;}
+.settings-handle{width:40px;height:4px;background:var(--b);border-radius:2px;margin:0 auto 1.25rem;}
+.settings-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--ink);margin-bottom:1rem;}
+.settings-label{font-size:11px;color:var(--ink-faint);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:5px;display:block;}
+.settings-input{width:100%;padding:9px 12px;border:0.5px solid var(--b);border-radius:9px;font-size:13px;font-family:monospace;color:var(--ink);background:var(--cream);outline:none;margin-bottom:10px;}
+.settings-input:focus{border-color:var(--gold);}
+.settings-row{display:flex;gap:8px;}
+
+/* CONTENT AREA */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.page{display:none;padding:1rem;animation:fadeIn 0.2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* BOTTOM NAV */
+.bottom-nav{background:var(--ink);display:flex;border-top:0.5px solid rgba(255,255,255,0.08);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 8px;gap:3px;border:none;background:none;cursor:pointer;transition:all 0.15s;color:rgba(250,247,242,0.4);}
+.nav-btn.active{color:var(--gold-light);}
+.nav-btn .nav-icon{font-size:18px;line-height:1;}
+.nav-btn .nav-label{font-size:10px;letter-spacing:0.06em;font-family:'DM Sans',sans-serif;}
+
+/* CARDS */
+.card{background:var(--warm);border:0.5px solid var(--b);border-radius:14px;padding:1rem;margin-bottom:0.75rem;}
+.card-label{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:500;margin-bottom:0.5rem;}
+
+/* API BANNER */
+.api-banner{background:var(--ink-soft);border-radius:12px;padding:0.875rem;margin-bottom:0.75rem;}
+.api-banner label{font-size:12px;color:var(--gold-light);display:block;margin-bottom:6px;}
+.api-banner input{width:100%;padding:7px 10px;border-radius:7px;border:1px solid rgba(184,151,90,0.3);background:rgba(255,255,255,0.07);color:var(--cream);font-size:12px;font-family:monospace;outline:none;margin-bottom:8px;}
+.api-banner input:focus{border-color:var(--gold);}
+.api-banner p{font-size:10px;color:rgba(250,247,242,0.4);margin-top:6px;line-height:1.5;}
+
+/* INPUTS */
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:8px 10px;border:0.5px solid var(--b);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--cream);outline:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+input::placeholder,textarea::placeholder{color:var(--ink-faint);font-style:italic;}
+textarea{resize:none;line-height:1.6;}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;}
+.btn-dark{background:var(--ink);color:var(--gold-light);}
+.btn-dark:active{background:var(--gold);color:var(--ink);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-outline{background:transparent;border:0.5px solid var(--b);color:var(--ink-soft);}
+.btn-outline:active{background:var(--ink);color:var(--cream);}
+
+/* METRICS ROW */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0.75rem;}
+.metric{background:var(--warm);border:0.5px solid var(--b);border-radius:12px;padding:0.875rem;}
+.metric-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:4px;}
+.metric-val{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--ink);}
+.metric-sub{font-size:11px;color:var(--ink-muted);margin-top:2px;}
+.m-green .metric-val{color:var(--sage);}
+.m-rose .metric-val{color:var(--rose);}
+.m-gold .metric-val{color:var(--gold);}
+.m-purple .metric-val{color:var(--purple);}
+
+/* AFFIRMATION */
+.affirmation{background:var(--ink);border-radius:14px;padding:1rem 1.125rem;margin-bottom:0.75rem;}
+.affirmation-label{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(232,213,168,0.5);margin-bottom:5px;}
+.affirmation-text{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--gold-light);line-height:1.6;}
+
+/* SCRIPTURE */
+.scripture-text{font-family:'Cormorant Garamond',serif;font-size:19px;font-style:italic;line-height:1.55;color:var(--ink);margin-bottom:6px;}
+.scripture-ref{font-size:12px;color:var(--gold);font-weight:500;letter-spacing:0.06em;margin-bottom:8px;}
+.application-box{background:var(--gold-faint);border-left:3px solid var(--gold);padding:0.7rem 0.9rem;border-radius:0 8px 8px 0;font-size:13px;color:var(--ink-soft);line-height:1.6;font-style:italic;}
+
+/* ASTRO */
+.astro-row{display:flex;gap:10px;padding:0.6rem 0.75rem;border-radius:9px;background:var(--cream);margin-bottom:6px;}
+.astro-icon{font-size:13px;margin-top:2px;flex-shrink:0;}
+.astro-cat{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;margin-bottom:2px;}
+.astro-msg{font-size:12px;color:var(--ink-soft);line-height:1.5;}
+.score-bar{height:3px;border-radius:2px;background:var(--bs);margin-top:5px;overflow:hidden;}
+.score-fill{height:100%;border-radius:2px;transition:width 0.4s ease;}
+.cat-love{color:var(--rose);} .cat-career{color:var(--sky);} .cat-body{color:var(--sage);}
+
+/* HABITS */
+.habit-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;background:var(--cream);margin-bottom:5px;border:0.5px solid transparent;transition:all 0.15s;}
+.habit-row:active{background:var(--gold-faint);}
+.habit-row.done{opacity:0.55;}
+.habit-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--b);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;color:white;background:white;transition:all 0.2s;}
+.habit-check.checked{background:var(--sage);border-color:var(--sage);}
+.habit-text{font-size:13px;color:var(--ink-soft);}
+.habit-row.done .habit-text{text-decoration:line-through;color:var(--ink-faint);}
+.progress-wrap{margin-top:6px;}
+.progress-bg{height:5px;background:var(--bs);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.3s ease;}
+
+/* WATER */
+.water-cups{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.cup{width:32px;height:32px;border:1.5px solid var(--sky);border-radius:5px;cursor:pointer;transition:all 0.15s;background:transparent;}
+.cup.filled{background:var(--sky);}
+
+/* CYCLE */
+.cycle-phase-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;}
+.phase-period{background:var(--rose-faint);color:#A0435A;}
+.phase-follicular{background:var(--amber-faint);color:#8A6520;}
+.phase-ovulation{background:var(--sage-faint);color:#3A7040;}
+.phase-luteal{background:var(--purple-faint);color:#6B4EA0;}
+.cycle-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;}
+.cycle-stat{background:var(--cream);border-radius:9px;padding:8px 10px;}
+.cycle-stat-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:2px;}
+.cycle-stat-val{font-size:16px;font-weight:500;color:var(--ink);}
+.cycle-stat-sub{font-size:11px;color:var(--ink-muted);}
+.symptom-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.symptom-btn{padding:5px 11px;border-radius:20px;font-size:12px;border:1px solid var(--b);background:var(--cream);cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--ink-soft);transition:all 0.15s;}
+.symptom-btn.active{background:var(--rose-light);border-color:var(--rose);color:#8A3550;}
+
+/* WEEK PLANNER */
+.day-card{background:var(--warm);border:0.5px solid var(--b);border-radius:12px;margin-bottom:8px;overflow:hidden;}
+.day-card.today{border-color:var(--gold);}
+.day-header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:0.5px solid var(--bs);}
+.day-name-big{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--ink);}
+.day-card.today .day-name-big{color:var(--gold);}
+.day-date-small{font-size:12px;color:var(--ink-faint);}
+.day-body{padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+.block{border-radius:7px;padding:7px 9px;font-size:12px;line-height:1.4;}
+.block-label{font-size:10px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:2px;}
+.block-work{background:var(--sky-faint);border-left:3px solid var(--sky);}
+.block-work .block-label{color:var(--sky);}
+.block-gym{background:var(--sage-faint);border-left:3px solid var(--sage);}
+.block-gym .block-label{color:var(--sage);}
+.block-rest{background:var(--purple-faint);border-left:3px solid var(--purple);}
+.block-rest .block-label{color:var(--purple);}
+.block-meal{background:var(--rose-faint);border-left:3px solid var(--rose);}
+.block-meal .block-label{color:var(--rose);}
+.block-study{background:var(--amber-faint);border-left:3px solid var(--amber);}
+.block-study .block-label{color:var(--amber);}
+
+/* MEAL TABLE */
+.meal-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:0.75rem;}
+.meal-table{min-width:600px;border-collapse:collapse;width:100%;}
+.meal-table th{background:var(--ink);color:var(--gold-light);font-size:11px;letter-spacing:0.06em;text-transform:uppercase;padding:8px 10px;text-align:left;font-weight:500;}
+.meal-table td{padding:9px 10px;border-bottom:0.5px solid var(--bs);font-size:12px;color:var(--ink-soft);vertical-align:top;}
+.meal-table tr:last-child td{border-bottom:none;}
+.meal-table tr:hover td{background:var(--cream);}
+.meal-name{font-weight:500;color:var(--ink);font-size:12px;}
+.meal-row-label{font-size:11px;font-weight:500;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;background:var(--gold-faint)!important;}
+
+/* GROCERY */
+.grocery-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--bs);cursor:pointer;}
+.grocery-item:last-child{border-bottom:none;}
+.g-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--b);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;color:white;background:white;transition:all 0.15s;}
+.g-check.checked{background:var(--sage);border-color:var(--sage);}
+.g-text{font-size:13px;color:var(--ink-soft);}
+.grocery-item.done .g-text{text-decoration:line-through;color:var(--ink-faint);}
+
+/* FINANCE */
+.bill-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--bs);}
+.bill-row:last-child{border-bottom:none;}
+.bill-check{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--b);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;color:white;background:white;cursor:pointer;transition:all 0.15s;}
+.bill-check.paid{background:var(--sage);border-color:var(--sage);}
+.bill-name{flex:1;font-size:13px;color:var(--ink-soft);}
+.bill-row.paid-row .bill-name{text-decoration:line-through;color:var(--ink-faint);}
+.bill-amt{font-size:13px;font-weight:500;color:var(--ink);}
+.exp-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--bs);}
+.exp-row:last-child{border-bottom:none;}
+.exp-desc{flex:1;font-size:13px;color:var(--ink-soft);}
+.exp-cat{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500;}
+.exp-amt{font-size:13px;font-weight:500;color:var(--red);}
+.cat-food{background:var(--sage-faint);color:var(--sage);}
+.cat-transport{background:var(--amber-faint);color:var(--amber);}
+.cat-personal{background:var(--purple-faint);color:var(--purple);}
+.cat-health{background:var(--rose-faint);color:var(--rose);}
+.cat-housing{background:var(--sky-faint);color:var(--sky);}
+.cat-bills{background:#F0EDEA;color:var(--ink-soft);}
+.cat-savings{background:var(--gold-faint);color:var(--gold);}
+.cat-other{background:var(--cream);color:var(--ink-muted);}
+
+.goal-card{background:var(--warm);border:0.5px solid var(--b);border-radius:12px;padding:1rem;margin-bottom:8px;}
+.goal-name{font-size:14px;font-weight:500;color:var(--ink);margin:4px 0 2px;}
+.goal-progress{font-size:12px;color:var(--ink-muted);margin-bottom:8px;}
+.goal-saved{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold);}
+.goal-input-row{display:flex;gap:6px;margin-top:8px;}
+.goal-input-row input{flex:1;}
+
+/* FORM ROWS */
+.form-group{margin-bottom:8px;}
+.form-label{font-size:11px;color:var(--ink-faint);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;display:block;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* ITEM LIST */
+.item-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--bs);}
+.item-row:last-child{border-bottom:none;}
+.item-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.item-input{border:none;background:transparent;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--ink);width:100%;outline:none;}
+.item-input::placeholder{color:var(--ink-faint);}
+.add-row-btn{font-size:12px;color:var(--ink-faint);background:none;border:none;cursor:pointer;padding:4px 0;font-family:inherit;}
+.add-row-btn:active{color:var(--gold);}
+
+/* LOADING */
+.loading-card{display:flex;align-items:center;gap:10px;padding:1rem;background:var(--warm);border:0.5px solid var(--b);border-radius:12px;margin-bottom:0.75rem;}
+.spinner{width:20px;height:20px;border:2px solid var(--gold-faint);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-size:13px;color:var(--ink-muted);font-style:italic;}
+
+/* SYNC BOX */
+.sync-box{background:var(--purple-faint);border-left:3px solid var(--purple);padding:0.7rem 0.9rem;border-radius:0 8px 8px 0;font-size:12px;color:var(--ink-soft);line-height:1.6;}
+
+/* DIVIDER */
+.divider{height:0.5px;background:var(--bs);margin:0.75rem 0;}
+
+/* SECTION HEADER */
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--ink);}
+
+/* TABS (sub-tabs within finance) */
+.sub-tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:0.75rem;padding-bottom:2px;}
+.sub-tab{padding:6px 14px;border-radius:20px;font-size:12px;border:0.5px solid var(--b);background:var(--warm);color:var(--ink-soft);cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;transition:all 0.15s;flex-shrink:0;}
+.sub-tab.active{background:var(--ink);color:var(--gold-light);border-color:var(--ink);}
+
+.sub-page{display:none;}
+.sub-page.active{display:block;}
+
+/* CYCLE WHEEL */
+svg text{font-family:'DM Sans',sans-serif;}
+
+/* MOON */
+.moon-row{display:flex;align-items:center;gap:10px;}
+.moon-emoji{font-size:32px;}
+.moon-name{font-size:14px;font-weight:500;}
+.moon-msg{font-size:12px;color:var(--ink-muted);margin-top:2px;line-height:1.4;}
+
+/* DAILY WORD */
+.daily-word-box{background:var(--ink);border-radius:10px;padding:0.875rem 1rem;}
+.daily-word-label{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(232,213,168,0.5);margin-bottom:5px;}
+.daily-word-text{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--gold-light);line-height:1.6;}
+
+/* PAYCHECK */
+.paycheck-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--cream);border-radius:9px;margin-bottom:6px;}
+.paycheck-date{font-size:12px;font-weight:500;color:var(--ink);min-width:80px;}
+.paycheck-amount{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--sage);flex:1;}
+.paycheck-note{font-size:11px;color:var(--ink-muted);}
+
+del{color:var(--ink-faint);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SETTINGS PANEL -->
+<div class="settings-panel" id="settings-panel" onclick="closeSettings(event)">
+  <div class="settings-sheet" id="settings-sheet">
+    <div class="settings-handle"></div>
+    <div class="settings-title">Settings</div>
+    <span class="settings-label">Anthropic API key</span>
+    <input class="settings-input" type="password" id="settings-key-input" placeholder="sk-ant-api03-..." autocomplete="off"/>
+    <div class="settings-row">
+      <button class="btn btn-dark" style="flex:1;" onclick="saveKeyFromSettings()">Save & activate</button>
+      <button class="btn btn-outline" onclick="clearKeyFromSettings()">Clear key</button>
+      <button class="btn btn-outline" onclick="closeSettingsPanel()">Cancel</button>
+    </div>
+    <p style="font-size:11px;color:var(--ink-faint);margin-top:10px;line-height:1.5;">Your key is stored only on this device and sent directly to Anthropic's API. Never shared anywhere else.</p>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-title">Becoming Her</div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div style="text-align:right;">
+      <div class="topbar-day" id="topbar-day"></div>
+      <div class="topbar-date" id="topbar-date"></div>
+    </div>
+    <button class="topbar-settings" onclick="openSettings()">⚙️</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<!-- ═══════ DAILY PAGE ═══════ -->
+<div class="page active" id="page-daily">
+
+  <div class="api-banner" id="api-banner">
+    <label>🔑 Paste your Anthropic API key to get daily AI content</label>
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off"/>
+    <button class="btn btn-dark btn-sm" onclick="saveKey()">Activate daily content</button>
+    <p>Saved only on this device. Never shared anywhere except Anthropic's API directly.</p>
+  </div>
+
+  <div id="loading-indicator" style="display:none;">
+    <div class="loading-card"><div class="spinner"></div><div class="loading-text" id="loading-text">Preparing your morning...</div></div>
+  </div>
+
+  <!-- Scripture -->
+  <div class="card">
+    <div class="card-label">Today's scripture</div>
+    <div class="scripture-text" id="scripture-text">Activate your API key above for a daily personalized verse.</div>
+    <div class="scripture-ref" id="scripture-ref"></div>
+    <div class="application-box" id="application-text">Your life application will appear here each morning.</div>
+  </div>
+
+  <!-- Daily Word -->
+  <div class="daily-word-box" style="margin-bottom:0.75rem;">
+    <div class="daily-word-label">✦ Becoming Her — your word today</div>
+    <div class="daily-word-text" id="daily-word">Your encouraging word will appear here.</div>
+  </div>
+
+  <!-- Astrology -->
+  <div class="card">
+    <div class="card-label">Astrology · Libra ☉ Sagittarius ↑ · Oct 22 1986</div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--ink-muted);">Love <strong id="love-score" style="color:var(--rose);">—</strong></span>
+      <span style="font-size:12px;color:var(--ink-muted);">Career <strong id="career-score" style="color:var(--sky);">—</strong></span>
+      <span style="font-size:12px;color:var(--ink-muted);">Body <strong id="body-score" style="color:var(--sage);">—</strong></span>
+    </div>
+    <div class="astro-row"><span class="astro-icon">♡</span><div><div class="astro-cat cat-love">Love</div><div class="astro-msg" id="astro-love">Generating...</div><div class="score-bar"><div class="score-fill" id="love-bar" style="width:0%;background:var(--rose);"></div></div></div></div>
+    <div class="astro-row"><span class="astro-icon">◆</span><div><div class="astro-cat cat-career">Career</div><div class="astro-msg" id="astro-career">Generating...</div><div class="score-bar"><div class="score-fill" id="career-bar" style="width:0%;background:var(--sky);"></div></div></div></div>
+    <div class="astro-row"><span class="astro-icon">✦</span><div><div class="astro-cat cat-body">Body</div><div class="astro-msg" id="astro-body">Generating...</div><div class="score-bar"><div class="score-fill" id="body-bar" style="width:0%;background:var(--sage);"></div></div></div></div>
+  </div>
+
+  <!-- Moon + Water -->
+  <div class="card">
+    <div class="card-label">Moon phase</div>
+    <div class="moon-row">
+      <div class="moon-emoji" id="moon-emoji">🌙</div>
+      <div><div class="moon-name" id="moon-name">—</div><div class="moon-msg" id="moon-msg"></div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-label">Water intake</div>
+    <div class="water-cups" id="water-cups"></div>
+    <div style="font-size:12px;color:var(--ink-muted);margin-top:6px;" id="water-label">0 of 8 cups</div>
+  </div>
+
+  <!-- Habits -->
+  <div class="card">
+    <div class="card-label">Daily habits</div>
+    <div id="habit-list">
+      <div class="habit-row" onclick="toggleHabit(this)"><div class="habit-check"></div><span class="habit-text">Morning scripture + prayer</span></div>
+      <div class="habit-row" onclick="toggleHabit(this)"><div class="habit-check"></div><span class="habit-text">Workout / movement</span></div>
+      <div class="habit-row" onclick="toggleHabit(this)"><div class="habit-check"></div><span class="habit-text">Nourishing meal choices</span></div>
+      <div class="habit-row" onclick="toggleHabit(this)"><div class="habit-check"></div><span class="habit-text">Sophia Learning check-in</span></div>
+      <div class="habit-row" onclick="toggleHabit(this)"><div class="habit-check"></div><span class="habit-text">Evening reflection</span></div>
+      <div class="habit-row" onclick="toggleHabit(this)"><div class="habit-check"></div><span class="habit-text">No late-night scrolling</span></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bg" style="margin-top:8px;"><div class="progress-fill" id="habit-bar" style="width:0%;background:var(--sage);"></div></div>
+      <div style="font-size:11px;color:var(--ink-faint);margin-top:4px;" id="habit-count">0 / 6</div>
+    </div>
+  </div>
+
+  <!-- Brain dump + Priorities -->
+  <div class="card">
+    <div class="card-label">Brain dump</div>
+    <textarea rows="4" placeholder="Everything on your mind — get it out of your head..."></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Today's priorities</div>
+    <div id="priority-list">
+      <div class="item-row"><div class="item-dot" style="background:var(--gold)"></div><input class="item-input" type="text" placeholder="Add a priority..."/></div>
+      <div class="item-row"><div class="item-dot" style="background:var(--gold)"></div><input class="item-input" type="text" placeholder="Add a priority..."/></div>
+      <div class="item-row"><div class="item-dot" style="background:var(--gold)"></div><input class="item-input" type="text" placeholder="Add a priority..."/></div>
+    </div>
+    <button class="add-row-btn" onclick="addItem('priority-list','var(--gold)')">+ add priority</button>
+  </div>
+
+  <!-- Cycle -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div class="card-label" style="margin-bottom:0;color:var(--rose);">🌸 Cycle tracker</div>
+      <div class="cycle-phase-badge" id="cycle-badge">—</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+      <svg id="cycle-wheel" width="100" height="100" viewBox="0 0 100 100"></svg>
+      <div style="flex:1;">
+        <div class="cycle-stats">
+          <div class="cycle-stat"><div class="cycle-stat-label">Cycle day</div><div class="cycle-stat-val" id="cycle-day">—</div></div>
+          <div class="cycle-stat"><div class="cycle-stat-label">Next period</div><div class="cycle-stat-val" id="next-period">—</div><div class="cycle-stat-sub" id="next-period-in"></div></div>
+        </div>
+        <div style="font-size:12px;color:var(--ink-soft);line-height:1.5;font-style:italic;padding:8px 10px;background:var(--rose-faint);border-left:3px solid var(--rose);border-radius:0 7px 7px 0;" id="cycle-tip"></div>
+      </div>
+    </div>
+    <div class="card-label">Symptoms & mood today</div>
+    <div class="symptom-grid">
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Cramps</button>
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Bloating</button>
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Fatigue</button>
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Energized</button>
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Mood swings</button>
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Clear-headed</button>
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Cravings</button>
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Motivated</button>
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Anxious</button>
+      <button class="symptom-btn" onclick="this.classList.toggle('active')">Headache</button>
+    </div>
+    <div class="divider"></div>
+    <div class="card-label">Log new period</div>
+    <div class="form-row-2" style="gap:8px;margin-bottom:8px;">
+      <div><div class="form-label">Start date</div><input type="date" id="period-start"/></div>
+      <div><div class="form-label">End date</div><input type="date" id="period-end"/></div>
+    </div>
+    <button class="btn btn-dark btn-sm" onclick="logPeriod()">Save period</button>
+  </div>
+
+  <!-- Synchronicities -->
+  <div class="card" style="margin-bottom:5rem;">
+    <div class="card-label" style="color:var(--purple);">✦ Synchronicities — God in the details</div>
+    <textarea rows="3" class="sync-box" style="border:none;background:transparent;padding:0;" placeholder="Numbers, signs, moments that felt like a wink from God..."></textarea>
+    <div class="divider"></div>
+    <button class="btn btn-dark btn-sm" id="regen-btn" onclick="generateContent(true)" style="display:none;">↺ Regenerate today's content</button>
+  </div>
+</div>
+
+<!-- ═══════ PLANNER PAGE ═══════ -->
+<div class="page" id="page-planner">
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="showSub('planner','week')">📅 Week</button>
+    <button class="sub-tab" onclick="showSub('planner','meals')">🥗 Meals</button>
+    <button class="sub-tab" onclick="showSub('planner','grocery')">🛒 Grocery</button>
+  </div>
+
+  <!-- WEEK SUB -->
+  <div class="sub-page active" id="planner-week">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <button class="btn btn-outline btn-sm" onclick="changeWeek(-1)">← Prev</button>
+      <span style="font-size:13px;color:var(--ink-muted);" id="week-label"></span>
+      <button class="btn btn-outline btn-sm" onclick="changeWeek(1)">Next →</button>
+    </div>
+    <div id="week-grid"></div>
+    <div class="card" style="margin-bottom:5rem;">
+      <div class="card-label">Weekly intentions</div>
+      <textarea rows="3" placeholder="What does winning this week look like for you?"></textarea>
+    </div>
+  </div>
+
+  <!-- MEALS SUB -->
+  <div class="sub-page" id="planner-meals">
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">7-day meal plan — high protein · anti-inflammatory · GB-safe</div>
+      <div class="meal-scroll"><table class="meal-table" id="meal-table"></table></div>
+    </div>
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label" style="color:var(--rose);">Post-gallbladder reminders</div>
+      <div style="font-size:13px;color:var(--ink-soft);line-height:1.7;">
+        Keep fat under 10g per meal · Eat 4–5 smaller meals · No fried or greasy foods · Stay hydrated · Introduce higher-fat foods slowly
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:5rem;">
+      <div class="card-label" style="color:var(--sage);">Toning nutrition</div>
+      <div style="font-size:13px;color:var(--ink-soft);line-height:1.7;">
+        Aim for 100–130g protein daily · Eat within 30–60 min after training · Complex carbs fuel workouts · Limit added sugar and processed foods
+      </div>
+    </div>
+  </div>
+
+  <!-- GROCERY SUB -->
+  <div class="sub-page" id="planner-grocery">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <span style="font-size:13px;color:var(--ink-muted);">Tap items to check off</span>
+      <button class="btn btn-outline btn-sm" onclick="clearGrocery()">Clear checked</button>
+    </div>
+    <div id="grocery-list"></div>
+    <div class="card" style="margin-bottom:5rem;">
+      <div class="card-label">Extra items</div>
+      <textarea rows="3" placeholder="Anything else you need this week..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ FINANCE PAGE ═══════ -->
+<div class="page" id="page-finance">
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="showSub('finance','overview')">📊 Overview</button>
+    <button class="sub-tab" onclick="showSub('finance','income')">💵 Income</button>
+    <button class="sub-tab" onclick="showSub('finance','bills')">📋 Bills</button>
+    <button class="sub-tab" onclick="showSub('finance','spending')">💳 Spending</button>
+    <button class="sub-tab" onclick="showSub('finance','goals')">🏦 Goals</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="sub-page active" id="finance-overview">
+    <div class="affirmation">
+      <div class="affirmation-label">✦ Money mindset</div>
+      <div class="affirmation-text">"I am a faithful steward of every dollar God sends my way. Wealth flows to me with purpose."</div>
+    </div>
+    <div class="metrics">
+      <div class="metric m-green"><div class="metric-label">Monthly income</div><div class="metric-val" id="ov-income">$0</div></div>
+      <div class="metric m-rose"><div class="metric-label">Expenses</div><div class="metric-val" id="ov-expenses">$0</div></div>
+      <div class="metric m-gold"><div class="metric-label">Remaining</div><div class="metric-val" id="ov-remaining">$0</div></div>
+      <div class="metric m-purple"><div class="metric-label">Total saved</div><div class="metric-val" id="ov-saved">$0</div></div>
+    </div>
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">Upcoming paychecks</div>
+      <div id="paycheck-preview"></div>
+    </div>
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">Bills this month</div>
+      <div id="bills-overview"></div>
+    </div>
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">Spending breakdown</div>
+      <div id="spending-overview"></div>
+    </div>
+    <div class="card" style="margin-bottom:5rem;">
+      <div class="card-label" style="color:var(--purple);">🛡️ Emergency fund</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;font-weight:500;">Building your safety net</span><span style="font-size:12px;color:var(--ink-muted);"><span id="ef-saved">$0</span> of <span id="ef-goal">$1,000</span></span></div>
+      <div class="progress-bg"><div class="progress-fill" id="ef-bar" style="width:0%;background:var(--purple);"></div></div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-top:6px;" id="ef-msg"></div>
+    </div>
+  </div>
+
+  <!-- INCOME -->
+  <div class="sub-page" id="finance-income">
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">Paycheck setup (biweekly)</div>
+      <div class="form-group"><div class="form-label">Net pay per check (after taxes)</div><input type="number" id="paycheck-amount" placeholder="e.g. 1850" oninput="saveFinance()"/></div>
+      <div class="form-group"><div class="form-label">Last paycheck date</div><input type="date" id="last-payday" oninput="saveFinance();renderPaychecks();"/></div>
+      <button class="btn btn-dark btn-sm" onclick="renderPaychecks()">Update</button>
+    </div>
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">Add other income</div>
+      <div class="form-group"><div class="form-label">Source</div><input type="text" id="oi-name" placeholder="Tax refund, side income..."/></div>
+      <div class="form-row-2" style="margin-bottom:8px;"><div><div class="form-label">Amount</div><input type="number" id="oi-amount" placeholder="0.00"/></div><div><div class="form-label">Date</div><input type="date" id="oi-date"/></div></div>
+      <button class="btn btn-dark btn-sm" onclick="addOtherIncome()">Add income</button>
+    </div>
+    <div class="card" style="margin-bottom:5rem;">
+      <div class="card-label">Paycheck schedule</div>
+      <div id="paycheck-list"></div>
+    </div>
+  </div>
+
+  <!-- BILLS -->
+  <div class="sub-page" id="finance-bills">
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">Add a bill</div>
+      <div class="form-group"><div class="form-label">Bill name</div><input type="text" id="bill-name" placeholder="Rent, phone, insurance..."/></div>
+      <div class="form-row-2" style="margin-bottom:8px;"><div><div class="form-label">Amount</div><input type="number" id="bill-amount" placeholder="0.00"/></div><div><div class="form-label">Due day</div><input type="number" id="bill-due" placeholder="1–31" min="1" max="31"/></div></div>
+      <button class="btn btn-dark btn-sm" onclick="addBill()">Add bill</button>
+    </div>
+    <div class="card" style="margin-bottom:5rem;">
+      <div class="card-label">Your bills — tap to mark paid</div>
+      <div id="bills-list"></div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;"><span style="font-size:13px;color:var(--ink-muted);">Total</span><span style="font-size:16px;font-weight:500;font-family:'Cormorant Garamond',serif;" id="bills-total">$0</span></div>
+    </div>
+  </div>
+
+  <!-- SPENDING -->
+  <div class="sub-page" id="finance-spending">
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">Log an expense</div>
+      <div class="form-group"><div class="form-label">Description</div><input type="text" id="exp-desc" placeholder="What did you spend on?"/></div>
+      <div class="form-row-2" style="margin-bottom:8px;"><div><div class="form-label">Amount</div><input type="number" id="exp-amount" placeholder="0.00"/></div><div><div class="form-label">Date</div><input type="date" id="exp-date"/></div></div>
+      <div class="form-group"><div class="form-label">Category</div>
+        <select id="exp-cat">
+          <option value="food">Food & groceries</option>
+          <option value="transport">Transportation</option>
+          <option value="personal">Personal care</option>
+          <option value="health">Health & wellness</option>
+          <option value="housing">Housing</option>
+          <option value="bills">Utilities & bills</option>
+          <option value="savings">Savings</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <button class="btn btn-dark btn-sm" onclick="addExpense()">Log expense</button>
+    </div>
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">This month by category</div>
+      <div id="spending-cats"></div>
+    </div>
+    <div class="card" style="margin-bottom:5rem;">
+      <div class="card-label">Recent transactions</div>
+      <div id="expense-list"></div>
+    </div>
+  </div>
+
+  <!-- GOALS -->
+  <div class="sub-page" id="finance-goals">
+    <div class="affirmation" style="margin-bottom:0.75rem;">
+      <div class="affirmation-label">✦ Becoming Her vision</div>
+      <div class="affirmation-text">"17529 Roselawn St is waiting for you. Every dollar saved is a step closer."</div>
+    </div>
+    <div id="goals-list"></div>
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div class="card-label">Add a savings goal</div>
+      <div class="form-row-2" style="margin-bottom:8px;"><div><div class="form-label">Goal name</div><input type="text" id="goal-name" placeholder="Vacation..."/></div><div><div class="form-label">Target</div><input type="number" id="goal-target" placeholder="0.00"/></div></div>
+      <div class="form-group"><div class="form-label">Icon (emoji)</div><input type="text" id="goal-icon" placeholder="⭐" maxlength="2"/></div>
+      <button class="btn btn-dark btn-sm" onclick="addGoal()">Add goal</button>
+    </div>
+    <div class="card" style="margin-bottom:5rem;">
+      <div class="card-label">Biweekly savings guide</div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--ink-soft);line-height:1.6;">
+        <div><span style="color:var(--gold);font-weight:500;">$25/check</span> = $650/yr · starter emergency fund pace</div>
+        <div><span style="color:var(--gold);font-weight:500;">$50/check</span> = $1,300/yr · full starter e-fund in ~8 months</div>
+        <div><span style="color:var(--gold);font-weight:500;">$100/check</span> = $2,600/yr · meaningful goal progress</div>
+        <div><span style="color:var(--gold);font-weight:500;">$200/check</span> = $5,200/yr · Becoming Her pace</div>
+        <div class="divider"></div>
+        <div style="font-style:italic;color:var(--ink-muted);">Pay yourself first — move savings the day your check hits.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /content -->
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="showPage('daily',this)">
+    <span class="nav-icon">☀️</span><span class="nav-label">Daily</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('planner',this)">
+    <span class="nav-icon">📅</span><span class="nav-label">Planner</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('finance',this)">
+    <span class="nav-icon">💰</span><span class="nav-label">Finance</span>
+  </button>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════
+// DATE & TIME
+// ══════════════════════════════
+const now = new Date();
+const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAY_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTH_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dateStr = MONTH_NAMES[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear();
+document.getElementById('topbar-day').textContent = DAY_NAMES[now.getDay()];
+document.getElementById('topbar-date').textContent = dateStr;
+
+// ══════════════════════════════
+// NAVIGATION
+// ══════════════════════════════
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  renderAll();
+}
+function showSub(page,id){
+  const parent=document.getElementById('page-'+page);
+  parent.querySelectorAll('.sub-page').forEach(p=>p.classList.remove('active'));
+  parent.querySelectorAll('.sub-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(page+'-'+id).classList.add('active');
+  event.target.classList.add('active');
+  renderAll();
+}
+
+// ══════════════════════════════
+// MOON
+// ══════════════════════════════
+const MOON_PHASES=[
+  {name:'New Moon',emoji:'🌑',msg:'Plant intentions. What are you calling in?'},
+  {name:'Waxing Crescent',emoji:'🌒',msg:'Your desires are taking root. Keep moving.'},
+  {name:'First Quarter',emoji:'🌓',msg:'Push through resistance. Take decisive action.'},
+  {name:'Waxing Gibbous',emoji:'🌔',msg:'Refine and adjust. You\'re close to something good.'},
+  {name:'Full Moon',emoji:'🌕',msg:'Celebrate your growth. Release what no longer serves.'},
+  {name:'Waning Gibbous',emoji:'🌖',msg:'Reflect and give thanks. Gratitude unlocks more.'},
+  {name:'Last Quarter',emoji:'🌗',msg:'Let go of what\'s holding you back.'},
+  {name:'Waning Crescent',emoji:'🌘',msg:'Rest and restore. God works in your stillness too.'},
+];
+const moonRef=new Date(2024,0,11);
+const daysSinceMoon=Math.floor((now-moonRef)/(1000*60*60*24));
+const phaseIdx=Math.floor((daysSinceMoon%29.5)/29.5*8)%8;
+const moonPhase=MOON_PHASES[phaseIdx];
+document.getElementById('moon-emoji').textContent=moonPhase.emoji;
+document.getElementById('moon-name').textContent=moonPhase.name;
+document.getElementById('moon-msg').textContent=moonPhase.msg;
+
+// ══════════════════════════════
+// WATER
+// ══════════════════════════════
+(function(){
+  const row=document.getElementById('water-cups');
+  for(let i=0;i<8;i++){
+    const c=document.createElement('div');
+    c.className='cup';
+    c.onclick=function(){
+      this.classList.toggle('filled');
+      const n=document.querySelectorAll('.cup.filled').length;
+      document.getElementById('water-label').textContent=n+' of 8 cups'+(n>=8?' — amazing! 💧':'');
+    };
+    row.appendChild(c);
+  }
+})();
+
+// ══════════════════════════════
+// HABITS
+// ══════════════════════════════
+function toggleHabit(row){
+  row.classList.toggle('done');
+  const c=row.querySelector('.habit-check');
+  c.classList.toggle('checked');
+  c.textContent=c.classList.contains('checked')?'✓':'';
+  const total=document.querySelectorAll('.habit-row').length;
+  const done=document.querySelectorAll('.habit-row.done').length;
+  document.getElementById('habit-bar').style.width=(done/total*100)+'%';
+  document.getElementById('habit-count').textContent=done+' / '+total;
+}
+
+// ══════════════════════════════
+// ITEM LIST
+// ══════════════════════════════
+function addItem(listId,color){
+  const list=document.getElementById(listId);
+  const row=document.createElement('div');
+  row.className='item-row';
+  row.innerHTML='<div class="item-dot" style="background:'+color+'"></div><input class="item-input" type="text" placeholder="..."/>';
+  list.appendChild(row);
+  row.querySelector('input').focus();
+}
+
+// ══════════════════════════════
+// CYCLE TRACKER
+// ══════════════════════════════
+const CYCLE_LEN=28,PERIOD_LEN=6;
+const DEFAULT_START=new Date(2025,2,7);
+const DEFAULT_END=new Date(2025,2,13);
+const PHASE_INFO={
+  period:{label:'Menstrual',cls:'phase-period',color:'#C4788A',tip:'Your body is releasing. Rest is productive. Honor your need for warmth and gentleness.'},
+  follicular:{label:'Follicular',cls:'phase-follicular',color:'#D4924A',tip:'Estrogen rising — more energy, creativity, social drive. Great time to start new goals.'},
+  ovulation:{label:'Ovulation',cls:'phase-ovulation',color:'#7A9E7E',tip:'Peak energy and confidence. You\'re magnetic right now. Lean into connection and visibility.'},
+  luteal:{label:'Luteal',cls:'phase-luteal',color:'#9B7EC8',tip:'Progesterone rising. More inward, detail-oriented. Great time for reflection and finishing things.'},
+};
+function getCycleStore(){
+  const s=localStorage.getItem('bh_cycle');
+  if(s){try{const d=JSON.parse(s);return{start:new Date(d.start),end:new Date(d.end)};}catch(e){}}
+  return{start:DEFAULT_START,end:DEFAULT_END};
+}
+function getPhase(day){
+  if(day<=PERIOD_LEN)return'period';
+  if(day<=13)return'follicular';
+  if(day<=16)return'ovulation';
+  return'luteal';
+}
+function renderCycle(){
+  const{start}=getCycleStore();
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const s=new Date(start.getFullYear(),start.getMonth(),start.getDate());
+  let day=Math.floor((today-s)/(1000*60*60*24))+1;
+  while(day>CYCLE_LEN)day-=CYCLE_LEN;
+  if(day<1)day=1;
+  const phase=getPhase(day);
+  const info=PHASE_INFO[phase];
+  const daysLeft=CYCLE_LEN-day+1;
+  const next=new Date(today.getTime()+daysLeft*24*60*60*1000);
+  document.getElementById('cycle-day').textContent=day;
+  document.getElementById('next-period').textContent=MONTH_SHORT[next.getMonth()]+' '+next.getDate();
+  document.getElementById('next-period-in').textContent='in '+daysLeft+' days';
+  document.getElementById('cycle-tip').textContent=info.tip;
+  const badge=document.getElementById('cycle-badge');
+  badge.textContent=info.label;badge.className='cycle-phase-badge '+info.cls;
+  drawWheel(day,phase,info.color);
+}
+function drawWheel(day,phase,color){
+  const svg=document.getElementById('cycle-wheel');
+  svg.innerHTML='';
+  const cx=50,cy=50,r=40,ir=22;
+  const segs=[
+    {s:0,l:PERIOD_LEN,c:'#F0D4DB'},
+    {s:PERIOD_LEN,l:13-PERIOD_LEN,c:'#FDF5E6'},
+    {s:13,l:3,c:'#D4E8D6'},
+    {s:16,l:CYCLE_LEN-16,c:'#EEE8F8'},
+  ];
+  function arc(a,radius){const rad=(a-90)*Math.PI/180;return{x:cx+radius*Math.cos(rad),y:cy+radius*Math.sin(rad)};}
+  segs.forEach(seg=>{
+    const sa=(seg.s/CYCLE_LEN)*360,ea=((seg.s+seg.l)/CYCLE_LEN)*360;
+    const p1o=arc(sa,r),p2o=arc(ea,r),p1i=arc(sa,ir),p2i=arc(ea,ir);
+    const lg=seg.l/CYCLE_LEN>0.5?1:0;
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M${p1i.x},${p1i.y}L${p1o.x},${p1o.y}A${r},${r},0,${lg},1,${p2o.x},${p2o.y}L${p2i.x},${p2i.y}A${ir},${ir},0,${lg},0,${p1i.x},${p1i.y}Z`);
+    path.setAttribute('fill',seg.c);path.setAttribute('stroke','#FAF7F2');path.setAttribute('stroke-width','1');
+    svg.appendChild(path);
+  });
+  const da=((day-1)/CYCLE_LEN)*360,dp=arc(da,(r+ir)/2);
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('cx',dp.x);dot.setAttribute('cy',dp.y);dot.setAttribute('r','5');
+  dot.setAttribute('fill',color);dot.setAttribute('stroke','white');dot.setAttribute('stroke-width','2');
+  svg.appendChild(dot);
+  const t1=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t1.setAttribute('x',cx);t1.setAttribute('y',cy-3);t1.setAttribute('text-anchor','middle');
+  t1.setAttribute('font-size','13');t1.setAttribute('font-weight','500');t1.setAttribute('fill','#1C1917');
+  t1.textContent='Day '+day;svg.appendChild(t1);
+  const t2=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t2.setAttribute('x',cx);t2.setAttribute('y',cy+10);t2.setAttribute('text-anchor','middle');
+  t2.setAttribute('font-size','8');t2.setAttribute('fill','#78716C');
+  t2.textContent=PHASE_INFO[getPhase(day)].label;svg.appendChild(t2);
+}
+function logPeriod(){
+  const s=document.getElementById('period-start').value;
+  const e=document.getElementById('period-end').value;
+  if(!s){alert('Please enter a start date.');return;}
+  const start=new Date(s+'T12:00:00');
+  const end=e?new Date(e+'T12:00:00'):new Date(start.getTime()+PERIOD_LEN*24*60*60*1000);
+  localStorage.setItem('bh_cycle',JSON.stringify({start:start.toISOString(),end:end.toISOString()}));
+  localStorage.removeItem('bh_cache_date');
+  renderCycle();
+  alert('Period logged! Cycle updated.');
+}
+renderCycle();
+
+// ══════════════════════════════
+// WEEK PLANNER
+// ══════════════════════════════
+let weekOffset=0;
+const GYM={
+  1:{type:'gym',label:'Lower Body',detail:'Squats · Hip thrusts · Leg press · Cable kickbacks',sub:'Thighs & glutes + 20 min incline walk'},
+  2:{type:'gym',label:'Cardio + Core',detail:'30 min elliptical · Planks · Bicycle crunches · Dead bugs',sub:'Stomach focus · Low impact'},
+  3:{type:'rest',label:'Active Recovery',detail:'Walk with Kobie · Stretching · Foam rolling',sub:'Let your body repair'},
+  4:{type:'gym',label:'Upper Body',detail:'Lat pulldowns · Rows · Bicep curls · Tricep pushdowns',sub:'Arms & back'},
+  5:{type:'gym',label:'Full Body Circuit',detail:'Goblet squats · Dumbbell rows · Step-ups · Glute bridges',sub:'+ 20 min cardio finish'},
+  6:{type:'gym',label:'Optional Day 5',detail:'Yoga · Resistance bands · Long walk',sub:'Active recovery or train'},
+  0:{type:'rest',label:'Rest Day',detail:'Full rest · Church · Family time',sub:'Honor your body & spirit'},
+};
+const MEALS={
+  1:{b:'Overnight oats + berries',l:'Grilled chicken quinoa bowl',d:'Baked salmon + sweet potato'},
+  2:{b:'Greek yogurt parfait',l:'Turkey lettuce wraps',d:'Chicken stir-fry + brown rice'},
+  3:{b:'Egg white omelette + toast',l:'Tilapia + steamed broccoli + rice',d:'Turkey meatballs + zucchini noodles'},
+  4:{b:'Protein smoothie',l:'Grilled chicken salad',d:'Shrimp + cauliflower rice'},
+  5:{b:'Overnight oats + banana',l:'Turkey taco bowl',d:'Baked cod + asparagus'},
+  6:{b:'Veggie egg scramble',l:'Chicken & veggie soup',d:'Grilled chicken + sweet potato mash'},
+  0:{b:'Smoothie bowl',l:'Salmon salad wrap',d:'Lean turkey chili'},
+};
+function getWeekDates(offset){
+  const t=new Date();const dow=t.getDay();
+  const mon=new Date(t);mon.setDate(t.getDate()-(dow===0?6:dow-1)+offset*7);
+  return Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d;});
+}
+function isToday(d){return d.getDate()===now.getDate()&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}
+function changeWeek(dir){weekOffset+=dir;renderWeek();}
+function renderWeek(){
+  const dates=getWeekDates(weekOffset);
+  const s=dates[0],e=dates[6];
+  document.getElementById('week-label').textContent=MONTH_SHORT[s.getMonth()]+' '+s.getDate()+' – '+MONTH_SHORT[e.getMonth()]+' '+e.getDate();
+  const grid=document.getElementById('week-grid');grid.innerHTML='';
+  dates.forEach(d=>{
+    const dow=d.getDay(),isWD=dow>=1&&dow<=5,gym=GYM[dow],meals=MEALS[dow],today=isToday(d);
+    const col=document.createElement('div');
+    col.className='day-card'+(today?' today':'');
+    col.innerHTML=`
+      <div class="day-header">
+        <div class="day-name-big">${DAY_NAMES[dow]}</div>
+        <div class="day-date-small">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}</div>
+      </div>
+      <div class="day-body">
+        ${isWD?'<div class="block block-work"><div class="block-label">Work</div>7:30 AM – 4:00 PM</div>':''}
+        <div class="block ${gym.type==='gym'?'block-gym':'block-rest'}"><div class="block-label">${gym.label}</div>${gym.detail}<br><span style="font-size:11px;color:var(--ink-faint);">${gym.sub}</span></div>
+        <div class="block block-meal"><div class="block-label">Meals</div>☀️ ${meals.b}<br>☁️ ${meals.l}<br>🌙 ${meals.d}</div>
+        ${isWD?'<div class="block block-study"><div class="block-label">Study</div>Sophia Learning · Evening</div>':''}
+        <textarea style="width:100%;border:0.5px solid var(--bs);border-radius:7px;padding:6px 8px;font-size:12px;font-family:\'DM Sans\',sans-serif;color:var(--ink);background:var(--cream);resize:none;min-height:48px;outline:none;margin-top:2px;" placeholder="Notes..."></textarea>
+      </div>`;
+    grid.appendChild(col);
+  });
+}
+
+// ══════════════════════════════
+// MEAL TABLE
+// ══════════════════════════════
+function renderMealTable(){
+  const t=document.getElementById('meal-table');if(!t)return;
+  const headers=['Meal','Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const rows=[
+    {label:'Breakfast',key:'b'},
+    {label:'Lunch',key:'l'},
+    {label:'Dinner',key:'d'},
+  ];
+  const mealData={
+    b:['Smoothie bowl','Overnight oats','Greek yogurt parfait','Egg white omelette','Protein smoothie','Overnight oats','Veggie egg scramble'],
+    l:['Salmon salad wrap','Chicken quinoa bowl','Turkey lettuce wraps','Tilapia + broccoli','Grilled chicken salad','Turkey taco bowl','Chicken veggie soup'],
+    d:['Turkey chili','Baked salmon','Chicken stir-fry','Turkey meatballs','Shrimp cauli-rice','Baked cod','Grilled chicken'],
+  };
+  t.innerHTML='<thead><tr>'+headers.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.map(r=>`<tr><td class="meal-row-label">${r.label}</td>${mealData[r.key].map(m=>`<td><div class="meal-name">${m}</div></td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+
+// ══════════════════════════════
+// GROCERY
+// ══════════════════════════════
+const GROCERY_DATA=[
+  {title:'🥩 Proteins',items:['Chicken breasts (3 lbs)','Ground turkey (2 lbs)','Salmon fillets (4)','Tilapia fillets (4)','Cod fillets (4)','Shrimp (1 lb)','Eggs (2 dozen)','Low-fat Greek yogurt (32 oz)','Low-fat cottage cheese','Protein powder','Canned salmon (3 cans)']},
+  {title:'🥦 Produce',items:['Spinach (large bag)','Mixed greens','Broccoli (2 heads)','Zucchini (4)','Asparagus (2 bunches)','Sweet potatoes (4)','Bell peppers','Mushrooms','Cherry tomatoes','Cucumber (2)','Carrots (bag)','Celery','Green beans','Blueberries','Strawberries','Bananas','Frozen mango','Lemons (4)','Avocados (2)']},
+  {title:'🌾 Grains & Pantry',items:['Rolled oats','Quinoa','Brown rice','Cauliflower rice (frozen)','Whole grain bread','Whole wheat wraps','Rice cakes','Chia seeds','Flaxseed','Granola (low sugar)','Black beans (can)','Kidney beans (can)','Diced tomatoes (can)','Low-sodium chicken broth','Unsweetened almond milk']},
+  {title:'🫒 Fats & Condiments',items:['Extra virgin olive oil','Natural almond butter','Hummus','Low-sodium soy sauce','Light marinara sauce','Balsamic vinegar','Salsa (low fat)','Raw honey','Lemon tahini dressing']},
+  {title:'🌿 Spices',items:['Turmeric','Fresh ginger','Garlic','Cinnamon','Cumin','Paprika','Italian seasoning','Black pepper','Red pepper flakes']},
+];
+function renderGrocery(){
+  const el=document.getElementById('grocery-list');if(!el)return;el.innerHTML='';
+  GROCERY_DATA.forEach(sec=>{
+    const div=document.createElement('div');div.className='card';div.style.marginBottom='0.75rem';
+    div.innerHTML='<div class="card-label">'+sec.title+'</div>'+
+      sec.items.map(item=>`<div class="grocery-item" onclick="toggleGrocery(this)"><div class="g-check"></div><span class="g-text">${item}</span></div>`).join('');
+    el.appendChild(div);
+  });
+}
+function toggleGrocery(row){
+  row.classList.toggle('done');
+  const c=row.querySelector('.g-check');c.classList.toggle('checked');c.textContent=c.classList.contains('checked')?'✓':'';
+}
+function clearGrocery(){
+  document.querySelectorAll('.grocery-item.done').forEach(r=>{
+    r.classList.remove('done');const c=r.querySelector('.g-check');c.classList.remove('checked');c.textContent='';
+  });
+}
+
+// ══════════════════════════════
+// FINANCE STATE
+// ══════════════════════════════
+let fin={
+  paycheckAmount:0,lastPayday:'',
+  bills:[],expenses:[],otherIncome:[],
+  goals:[
+    {id:1,name:'Emergency Fund',icon:'🛡️',target:1000,saved:0,color:'var(--purple)'},
+    {id:2,name:'Roselawn Home',icon:'🏠',target:20000,saved:0,color:'var(--gold)'},
+    {id:3,name:'Lincoln Nautilus',icon:'🚗',target:5000,saved:0,color:'var(--sky)'},
+  ],
+};
+function saveFinance(){
+  fin.paycheckAmount=parseFloat(document.getElementById('paycheck-amount').value)||0;
+  fin.lastPayday=document.getElementById('last-payday').value||'';
+  localStorage.setItem('bh_finance',JSON.stringify(fin));
+}
+function loadFinance(){
+  const d=localStorage.getItem('bh_finance');
+  if(d){try{fin={...fin,...JSON.parse(d)};}catch(e){}}
+}
+function restoreFinanceInputs(){
+  const pa=document.getElementById('paycheck-amount');
+  const lp=document.getElementById('last-payday');
+  if(pa)pa.value=fin.paycheckAmount||'';
+  if(lp)lp.value=fin.lastPayday||'';
+  const ed=document.getElementById('exp-date');
+  if(ed&&!ed.value)ed.value=now.toISOString().split('T')[0];
+  const oid=document.getElementById('oi-date');
+  if(oid&&!oid.value)oid.value=now.toISOString().split('T')[0];
+}
+
+// Paychecks
+function getPaycheckDates(n){
+  if(!fin.lastPayday)return[];
+  const base=new Date(fin.lastPayday+'T12:00:00'),dates=[];
+  let cur=new Date(base);
+  while(cur<now)cur=new Date(cur.getTime()+14*24*60*60*1000);
+  cur=new Date(cur.getTime()-14*24*60*60*1000);
+  for(let i=0;i<n;i++){dates.push(new Date(cur));cur=new Date(cur.getTime()+14*24*60*60*1000);}
+  return dates;
+}
+function renderPaychecks(){
+  saveFinance();
+  const dates=getPaycheckDates(10);
+  const listEl=document.getElementById('paycheck-list');
+  if(listEl){
+    listEl.innerHTML=dates.length?dates.map(d=>{
+      const past=d<now;
+      return`<div class="paycheck-row"><div class="paycheck-date">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</div><div class="paycheck-amount">${fin.paycheckAmount?'$'+fin.paycheckAmount.toLocaleString():'—'}</div><div class="paycheck-note">${past?'Received':'Upcoming'}</div></div>`;
+    }).join(''):'<p style="font-size:13px;color:var(--ink-faint);font-style:italic;">Set up your paycheck above.</p>';
+  }
+  const prevEl=document.getElementById('paycheck-preview');
+  if(prevEl){
+    const upcoming=dates.filter(d=>d>=now).slice(0,3);
+    prevEl.innerHTML=upcoming.length?upcoming.map(d=>{
+      const days=Math.ceil((d-now)/(1000*60*60*24));
+      return`<div class="paycheck-row"><div class="paycheck-date">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}</div><div class="paycheck-amount">${fin.paycheckAmount?'$'+fin.paycheckAmount.toLocaleString():'—'}</div><div class="paycheck-note">In ${days} day${days===1?'':'s'}</div></div>`;
+    }).join(''):'<p style="font-size:13px;color:var(--ink-faint);font-style:italic;">Add your paycheck info on the Income tab.</p>';
+  }
+}
+
+// Bills
+function addBill(){
+  const name=document.getElementById('bill-name').value.trim();
+  const amount=parseFloat(document.getElementById('bill-amount').value);
+  const due=parseInt(document.getElementById('bill-due').value)||1;
+  if(!name||!amount)return;
+  fin.bills.push({id:Date.now(),name,amount,due,paid:false});
+  saveFinance();renderBills();renderFinanceOverview();
+  document.getElementById('bill-name').value='';document.getElementById('bill-amount').value='';document.getElementById('bill-due').value='';
+}
+function toggleBill(id){
+  const b=fin.bills.find(x=>x.id===id);if(b){b.paid=!b.paid;saveFinance();renderBills();renderFinanceOverview();}
+}
+function deleteBill(id){fin.bills=fin.bills.filter(x=>x.id!==id);saveFinance();renderBills();renderFinanceOverview();}
+function renderBills(){
+  const el=document.getElementById('bills-list');const tot=document.getElementById('bills-total');
+  const total=fin.bills.reduce((s,b)=>s+b.amount,0);
+  if(tot)tot.textContent='$'+total.toFixed(2);
+  if(el){
+    const sorted=[...fin.bills].sort((a,b)=>a.due-b.due);
+    el.innerHTML=sorted.length?sorted.map(b=>`
+      <div class="bill-row ${b.paid?'paid-row':''}">
+        <div class="bill-check ${b.paid?'paid':''}" onclick="toggleBill(${b.id})">${b.paid?'✓':''}</div>
+        <div class="bill-name">${b.name} <span style="font-size:11px;color:var(--ink-faint);">Due ${b.due}${b.due<4?['st','nd','rd'][b.due-1]:'th'}</span></div>
+        <div class="bill-amt">$${b.amount.toFixed(2)}</div>
+        <button onclick="deleteBill(${b.id})" style="background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:14px;padding:2px 6px;">✕</button>
+      </div>`).join(''):'<p style="font-size:13px;color:var(--ink-faint);font-style:italic;padding:0.5rem 0;">No bills added yet.</p>';
+  }
+  const ov=document.getElementById('bills-overview');
+  if(ov){
+    const sorted=[...fin.bills].sort((a,b)=>a.due-b.due).slice(0,5);
+    ov.innerHTML=sorted.length?sorted.map(b=>`
+      <div class="bill-row ${b.paid?'paid-row':''}">
+        <div class="bill-check ${b.paid?'paid':''}" onclick="toggleBill(${b.id})">${b.paid?'✓':''}</div>
+        <div class="bill-name">${b.name}</div>
+        <div class="bill-amt" style="font-size:13px;">$${b.amount.toFixed(2)}</div>
+      </div>`).join('')+'<div style="text-align:right;font-size:12px;color:var(--ink-muted);margin-top:6px;">Total: $'+total.toFixed(2)+'</div>':
+      '<p style="font-size:13px;color:var(--ink-faint);font-style:italic;">Add bills on the Bills tab.</p>';
+  }
+}
+
+// Expenses
+const CAT_LABELS={food:'Food',transport:'Transport',personal:'Personal',health:'Health',housing:'Housing',bills:'Bills',savings:'Savings',other:'Other'};
+const CAT_COLORS={food:'var(--sage)',transport:'var(--amber)',personal:'var(--purple)',health:'var(--rose)',housing:'var(--sky)',bills:'var(--ink-muted)',savings:'var(--gold)',other:'var(--ink-faint)'};
+function addExpense(){
+  const desc=document.getElementById('exp-desc').value.trim();
+  const amount=parseFloat(document.getElementById('exp-amount').value);
+  const cat=document.getElementById('exp-cat').value;
+  const date=document.getElementById('exp-date').value||now.toISOString().split('T')[0];
+  if(!desc||!amount)return;
+  fin.expenses.push({id:Date.now(),desc,amount,cat,date});
+  saveFinance();renderExpenses();renderFinanceOverview();
+  document.getElementById('exp-desc').value='';document.getElementById('exp-amount').value='';
+}
+function deleteExpense(id){fin.expenses=fin.expenses.filter(x=>x.id!==id);saveFinance();renderExpenses();renderFinanceOverview();}
+function getMonthExpenses(){
+  return fin.expenses.filter(e=>{
+    if(!e.date)return false;
+    const d=new Date(e.date+'T12:00:00');
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  });
+}
+function renderExpenses(){
+  const monthExp=getMonthExpenses();
+  const byCat={};monthExp.forEach(e=>{byCat[e.cat]=(byCat[e.cat]||0)+e.amount;});
+  const total=Object.values(byCat).reduce((s,v)=>s+v,0);
+  ['spending-cats','spending-overview'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML=total?Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,a])=>`
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+          <span style="color:var(--ink-soft);">${CAT_LABELS[c]||c}</span>
+          <span style="font-weight:500;">$${a.toFixed(2)}</span>
+        </div>
+        <div class="progress-bg"><div class="progress-fill" style="width:${Math.min(100,a/total*100).toFixed(1)}%;background:${CAT_COLORS[c]};"></div></div>
+      </div>`).join(''):
+      '<p style="font-size:13px;color:var(--ink-faint);font-style:italic;">No spending logged this month.</p>';
+  });
+  const listEl=document.getElementById('expense-list');if(!listEl)return;
+  const sorted=[...monthExp].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,15);
+  listEl.innerHTML=sorted.length?sorted.map(e=>`
+    <div class="exp-row">
+      <div class="exp-desc">${e.desc}</div>
+      <span class="exp-cat cat-${e.cat}">${CAT_LABELS[e.cat]||e.cat}</span>
+      <div class="exp-amt">-$${e.amount.toFixed(2)}</div>
+      <button onclick="deleteExpense(${e.id})" style="background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:13px;">✕</button>
+    </div>`).join(''):
+    '<p style="font-size:13px;color:var(--ink-faint);font-style:italic;padding:0.5rem 0;">No transactions this month.</p>';
+}
+
+// Other income
+function addOtherIncome(){
+  const name=document.getElementById('oi-name').value.trim();
+  const amount=parseFloat(document.getElementById('oi-amount').value);
+  const date=document.getElementById('oi-date').value;
+  if(!name||!amount)return;
+  fin.otherIncome.push({id:Date.now(),name,amount,date});
+  saveFinance();renderPaychecks();renderFinanceOverview();
+  document.getElementById('oi-name').value='';document.getElementById('oi-amount').value='';
+}
+
+// Goals
+function addGoal(){
+  const name=document.getElementById('goal-name').value.trim();
+  const target=parseFloat(document.getElementById('goal-target').value);
+  const icon=document.getElementById('goal-icon').value||'⭐';
+  if(!name||!target)return;
+  fin.goals.push({id:Date.now(),name,icon,target,saved:0,color:'var(--sage)'});
+  saveFinance();renderGoals();
+  document.getElementById('goal-name').value='';document.getElementById('goal-target').value='';document.getElementById('goal-icon').value='';
+}
+function addToGoal(id){
+  const input=document.getElementById('g-add-'+id);
+  const amount=parseFloat(input.value);if(!amount)return;
+  const g=fin.goals.find(x=>x.id===id);
+  if(g){g.saved=Math.min(g.target,(g.saved||0)+amount);saveFinance();renderGoals();renderFinanceOverview();}
+  input.value='';
+}
+function deleteGoal(id){if(confirm('Delete this goal?')){fin.goals=fin.goals.filter(x=>x.id!==id);saveFinance();renderGoals();}}
+function renderGoals(){
+  const el=document.getElementById('goals-list');if(!el)return;el.innerHTML='';
+  fin.goals.forEach(g=>{
+    const pct=Math.min(100,((g.saved||0)/g.target*100));
+    const div=document.createElement('div');div.className='goal-card';
+    div.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="font-size:22px;">${g.icon}</div>
+        <button onclick="deleteGoal(${g.id})" style="background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:14px;">✕</button>
+      </div>
+      <div class="goal-name">${g.name}</div>
+      <div class="goal-progress">Target: $${g.target.toLocaleString()}</div>
+      <div class="goal-saved">$${(g.saved||0).toLocaleString()}</div>
+      <div class="progress-bg" style="margin-bottom:4px;"><div class="progress-fill" style="width:${pct.toFixed(1)}%;background:${g.color||'var(--gold)'};"></div></div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;">${pct.toFixed(0)}% · $${(g.target-(g.saved||0)).toLocaleString()} to go</div>
+      <div class="goal-input-row">
+        <input type="number" id="g-add-${g.id}" placeholder="Add amount..." style="flex:1;"/>
+        <button class="btn btn-dark btn-sm" onclick="addToGoal(${g.id})">+ Save</button>
+      </div>`;
+    el.appendChild(div);
+  });
+  // EF progress
+  const ef=fin.goals.find(g=>g.name==='Emergency Fund');
+  if(ef){
+    const pct=Math.min(100,((ef.saved||0)/ef.target*100));
+    const bar=document.getElementById('ef-bar');const sv=document.getElementById('ef-saved');const gl=document.getElementById('ef-goal');const msg=document.getElementById('ef-msg');
+    if(bar)bar.style.width=pct.toFixed(1)+'%';
+    if(sv)sv.textContent='$'+(ef.saved||0).toLocaleString();
+    if(gl)gl.textContent='$'+ef.target.toLocaleString();
+    if(msg){
+      const rem=ef.target-(ef.saved||0);
+      msg.textContent=rem<=0?'🎉 Complete! Consider growing to 3 months of expenses.':
+        '$'+rem.toLocaleString()+' to go. At $50/paycheck that\'s '+Math.ceil(rem/50)+' paychecks.';
+    }
+  }
+}
+
+// Finance overview
+function renderFinanceOverview(){
+  const dates=getPaycheckDates(26);
+  const monthChecks=dates.filter(d=>d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear());
+  const checkIncome=monthChecks.length*(fin.paycheckAmount||0);
+  const otherIncome=fin.otherIncome.filter(i=>{
+    if(!i.date)return false;const d=new Date(i.date+'T12:00:00');
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  }).reduce((s,i)=>s+i.amount,0);
+  const totalIncome=checkIncome+otherIncome;
+  const totalBills=fin.bills.reduce((s,b)=>s+b.amount,0);
+  const monthSpend=getMonthExpenses().reduce((s,e)=>s+e.amount,0);
+  const totalExp=totalBills+monthSpend;
+  const remaining=totalIncome-totalExp;
+  const totalSaved=fin.goals.reduce((s,g)=>s+(g.saved||0),0);
+  const oi=document.getElementById('ov-income');const oe=document.getElementById('ov-expenses');
+  const or=document.getElementById('ov-remaining');const os=document.getElementById('ov-saved');
+  if(oi)oi.textContent='$'+totalIncome.toLocaleString();
+  if(oe)oe.textContent='$'+totalExp.toFixed(2);
+  if(or){or.textContent='$'+remaining.toFixed(2);or.parentElement.className='metric '+(remaining>=0?'m-gold':'m-rose');}
+  if(os)os.textContent='$'+totalSaved.toLocaleString();
+}
+
+// ══════════════════════════════
+// API KEY & AI CONTENT
+// ══════════════════════════════
+function openSettings(){
+  const k=getKey();
+  const inp=document.getElementById('settings-key-input');
+  if(inp)inp.value=k||'';
+  document.getElementById('settings-panel').classList.add('open');
+}
+function closeSettingsPanel(){
+  document.getElementById('settings-panel').classList.remove('open');
+}
+function closeSettings(e){
+  if(e.target===document.getElementById('settings-panel'))closeSettingsPanel();
+}
+function saveKeyFromSettings(){
+  const key=document.getElementById('settings-key-input').value.trim();
+  if(!key.startsWith('sk-ant-')){alert("That doesn't look like a valid Anthropic API key. It should start with sk-ant-");return;}
+  localStorage.setItem('bh_api_key',key);
+  document.getElementById('api-banner').style.display='none';
+  document.getElementById('regen-btn').style.display='block';
+  closeSettingsPanel();
+  localStorage.removeItem('bh_cache_date');
+  generateContent(false);
+}
+function clearKeyFromSettings(){
+  localStorage.removeItem('bh_api_key');
+  localStorage.removeItem('bh_cache_date');
+  const inp=document.getElementById('settings-key-input');
+  if(inp)inp.value='';
+  document.getElementById('api-banner').style.display='block';
+  document.getElementById('regen-btn').style.display='none';
+  closeSettingsPanel();
+}
+function saveKey(){
+  const key=document.getElementById('api-key-input').value.trim();
+  if(!key.startsWith('sk-ant-')){alert("That doesn't look like a valid Anthropic API key.");return;}
+  localStorage.setItem('bh_api_key',key);
+  document.getElementById('api-banner').style.display='none';
+  document.getElementById('regen-btn').style.display='block';
+  generateContent(false);
+}
+function getKey(){return localStorage.getItem('bh_api_key');}
+const cachedDate=localStorage.getItem('bh_cache_date');
+const isCached=cachedDate===dateStr;
+
+async function generateContent(force){
+  const key=getKey();if(!key)return;
+  if(!force&&isCached){loadCachedContent();return;}
+  const ind=document.getElementById('loading-indicator');
+  ind.style.display='block';
+  const msgs=['Asking God what He wants you to hear today...','Checking the stars...','Preparing your Becoming Her word...','Almost ready...'];
+  let mi=0;const ticker=setInterval(()=>{mi=(mi+1)%msgs.length;document.getElementById('loading-text').textContent=msgs[mi];},2000);
+  const{start}=getCycleStore();
+  const today2=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const s2=new Date(start.getFullYear(),start.getMonth(),start.getDate());
+  let cday=Math.floor((today2-s2)/(1000*60*60*24))+1;
+  while(cday>CYCLE_LEN)cday-=CYCLE_LEN;
+  const cphase=PHASE_INFO[getPhase(cday)].label;
+  const prompt=`You are a warm, faith-filled daily life companion for a woman named Korey. Today is ${dateStr}, ${DAY_NAMES[now.getDay()]}. Moon phase: ${moonPhase.name}.
+Korey: Libra sun, Sagittarius rising, born Oct 22 1986 Detroit. Jupiter transiting her 7th house through June 2026. Works Mon-Fri 7:30am-4pm. Pursuing associate degree via Sophia Learning. Lost 123 lbs, toning up. Had gallbladder removed. Vision: "Becoming Her" — 17529 Roselawn St Detroit, Lincoln Nautilus Limited. Faith is her FOUNDATION. Currently cycle day ${cday}, ${cphase} phase.
+Return ONLY a JSON object, no markdown:
+{"scripture_text":"verse only","scripture_ref":"Book Ch:V","application":"2-3 sentences personal to Korey","daily_word":"1-2 sentences for her Becoming Her journey","astro_love":"2 sentences love energy with Jupiter in 7th","astro_career":"2 sentences career energy mention recruiter","astro_body":"2 sentences body energy mention 123lb journey and ${cphase} phase","love_score":8,"career_score":7,"body_score":9}`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    clearInterval(ticker);
+    if(!res.ok){const err=await res.json();throw new Error(err.error?.message||'API error');}
+    const result=await res.json();
+    const text=result.content.map(b=>b.text||'').join('');
+    const data=JSON.parse(text.replace(/```json|```/g,'').trim());
+    localStorage.setItem('bh_daily_data',JSON.stringify(data));
+    localStorage.setItem('bh_cache_date',dateStr);
+    applyContent(data);
+  }catch(err){
+    clearInterval(ticker);
+    alert('Something went wrong: '+err.message);
+  }finally{ind.style.display='none';}
+}
+function loadCachedContent(){
+  try{const d=JSON.parse(localStorage.getItem('bh_daily_data'));if(d)applyContent(d);}catch(e){}
+}
+function applyContent(d){
+  document.getElementById('scripture-text').textContent=d.scripture_text||'';
+  document.getElementById('scripture-ref').textContent='— '+(d.scripture_ref||'');
+  document.getElementById('application-text').textContent=d.application||'';
+  document.getElementById('daily-word').textContent=d.daily_word||'';
+  document.getElementById('astro-love').textContent=d.astro_love||'';
+  document.getElementById('astro-career').textContent=d.astro_career||'';
+  document.getElementById('astro-body').textContent=d.astro_body||'';
+  const ls=Math.min(10,Math.max(1,d.love_score||7));
+  const cs=Math.min(10,Math.max(1,d.career_score||7));
+  const bs=Math.min(10,Math.max(1,d.body_score||7));
+  document.getElementById('love-score').textContent=ls+'/10';
+  document.getElementById('career-score').textContent=cs+'/10';
+  document.getElementById('body-score').textContent=bs+'/10';
+  document.getElementById('love-bar').style.width=(ls*10)+'%';
+  document.getElementById('career-bar').style.width=(cs*10)+'%';
+  document.getElementById('body-bar').style.width=(bs*10)+'%';
+}
+
+// ══════════════════════════════
+// RENDER ALL
+// ══════════════════════════════
+function renderAll(){
+  renderWeek();
+  renderMealTable();
+  renderGrocery();
+  renderPaychecks();
+  renderBills();
+  renderExpenses();
+  renderGoals();
+  renderFinanceOverview();
+  restoreFinanceInputs();
+}
+
+// ══════════════════════════════
+// INIT
+// ══════════════════════════════
+loadFinance();
+renderAll();
+const key=getKey();
+if(key){
+  document.getElementById('api-banner').style.display='none';
+  document.getElementById('regen-btn').style.display='block';
+  if(isCached)loadCachedContent();
+  else generateContent(false);
+}
+</script>
+</body>
+</html>
